@@ -31,7 +31,7 @@ class UpdateArtist(threading.Thread):
         self.is_running: bool = True
 
     def do_update(self, channel_id: str):
-        print(f"Updating {channel_id}")
+        print(f"Updating {channel_id}", flush=True)
         albums: list[artist.AlbumInput] = []
         artist.process_artist(channel_id, self.destination, albums, False)
         for current_album in albums:
@@ -45,11 +45,11 @@ class UpdateArtist(threading.Thread):
                     try:
                         self.do_update(aid[1])
                     except:
-                        print(traceback.format_exc())
+                        print(traceback.format_exc(), flush=True)
                     database.update_artist(aid[0])
                 time.sleep(max(0.0, self.iteration_time + start_time - time.time()))
             except:
-                print(traceback.format_exc())
+                print(traceback.format_exc(), flush=True)
                 time.sleep(1)
 
 
@@ -64,7 +64,7 @@ class UpdateAlbum(threading.Thread):
     def do_update(self, alid: int, results: types.ResultTuple):
         tracks: list[album.TrackInput] = []
         current_artist, current_album = album.get_from_alid(alid)
-        print(f"Updating {current_album}")
+        print(f"Updating {current_album}", flush=True)
         artist_destination: Path = join_and_create(self.destination, current_artist["path"])
         album.process_album(current_album, current_artist, artist_destination, tracks)
         if not tracks:
@@ -91,7 +91,7 @@ class UpdateAlbum(threading.Thread):
 
     def not_found_error(self, alid: int, results: types.ResultTuple):
         album_info = database.get_album_info(alid)
-        print(f"{album_info[0]} from {album_info[2]} not found, postponing to infinity.")
+        print(f"{album_info[0]} from {album_info[2]} not found, postponing to infinity.", flush=True)
         error: types.ResultError = {
             'title': None,
             'album': album_info[0],
@@ -115,12 +115,12 @@ class UpdateAlbum(threading.Thread):
                             self.not_found_error(alid[0], results)
                             infinite = True
                         else:
-                            print(traceback.format_exc())
+                            print(traceback.format_exc(), flush=True)
                     self.log_result(results, alid[1])
                     database.update_album(alid[0], infinite)
                 time.sleep(max(0.0, self.iteration_time + start_time - time.time()))
             except:
-                print(traceback.format_exc())
+                print(traceback.format_exc(), flush=True)
                 time.sleep(1)
 
 
